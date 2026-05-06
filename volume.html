@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume Entries | FairyScript</title>
+    <link rel="icon" type="image/png" href="image/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Courier+Prime&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">FairyScript.</div>
+        <a href="fantasy.html" class="btn-submit">&larr; Back to Library</a>
+    </nav>
+
+    <section class="library-section" style="padding-top: 150px;">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h1 id="volume-title" style="font-family: 'Cinzel', serif; font-size: 3rem; color: white;">ACCESSING VOLUME...</h1>
+            <p style="color: #888; font-family: 'Courier Prime', monospace;">Displaying all user submissions for this prompt.</p>
+        </div>
+
+        <div class="library-grid" id="story-list">
+            <p style="color:#4a90e2; text-align:center; width:100%; font-family:monospace;">INDEXING DATABASE...</p>
+        </div>
+    </section>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAqCl5C3SFJ5ZcM3IdpzgUpsLXjHDvURtI",
+            authDomain: "fairyscript-ea67b.firebaseapp.com",
+            projectId: "fairyscript-ea67b",
+            storageBucket: "fairyscript-ea67b.firebasestorage.app",
+            messagingSenderId: "1064074742894",
+            appId: "1:1064074742894:web:bcd21b5fe6f42f704c6a7f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // 1. Get the requested volume type from the URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const volumeType = urlParams.get('type');
+        const grid = document.getElementById('story-list');
+
+        // Set the Page Title dynamically
+        if(volumeType) {
+            document.getElementById('volume-title').innerText = `VOLUME: ${volumeType.toUpperCase()}`;
+        }
+
+        async function loadVolumeStories() {
+            if(!volumeType) {
+                grid.innerHTML = '<p style="color:red; text-align:center; width:100%;">ERROR: NO VOLUME SPECIFIED.</p>';
+                return;
+            }
+
+            try {
+                // Query: Category = Fantasy AND Tag = The URL Parameter
+                const q = query(
+                    collection(db, "public_stories"), 
+                    where("category", "==", "fantasy"),
+                    where("tag", "==", volumeType)
+                );
+                
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    grid.innerHTML = '<p style="color:#888; text-align:center; width:100%;">NO ENTRIES FOUND FOR THIS VOLUME YET.</p>';
+                    return;
+                }
+
+                grid.innerHTML = ''; 
+
+               querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const id = docSnap.id;
+                    
+                    const authorName = data.author_codename || 'Anonymous';
+                    const dateText = data.date || 'Unknown Date'; // Extract the date
+                    const preview = data.short_description || (data.content.substring(0, 100).replace(/(<([^>]+)>)/gi, "") + '...');
+
+                    const a = document.createElement('a');
+                    a.href = `reader.html?id=${id}`;
+                    a.className = 'library-card';
+                    a.style.background = '#070707';
+                    a.style.borderColor = '#4a90e2';
+                    
+                    a.innerHTML = `
+                        <h3 style="margin-top: 0;">${data.title}</h3>
+                        <p style="color:#4a90e2; font-family:'Courier Prime', monospace; margin-bottom: 2px; font-size: 0.8rem;">Submitted By: ${authorName}</p>
+                        <p style="color:#888; font-family:'Courier Prime', monospace; margin-bottom: 15px; font-size: 0.75rem;">Date: ${dateText}</p>
+                        <p>${preview}</p>
+                        <div class="card-bottom">
+                            <span class="read-text">READ ENTRY</span>
+                            <span class="arrow">&rarr;</span>
+                        </div>
+                    `;
+                    grid.appendChild(a);
+                });
+            } catch (error) {
+                grid.innerHTML = `<p style="color:red; text-align:center; width:100%;">SYSTEM ERROR: ${error.message}</p>`;
+            }
+        }
+
+        loadVolumeStories();
+    </script>
+</body>
+</html>

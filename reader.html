@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classified File | FairyScript</title>
+    <link rel="icon" type="image/png" href="image/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Courier+Prime&family=Montserrat:wght@300;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">FairyScript.</div>
+        <a href="javascript:history.back()" class="btn-submit">Close File & Return</a>
+    </nav>
+    <section class="reader-section">
+        <div class="file-container">
+
+            <div id="loader-state" class="loader-state">
+                <p class="decrypt-text">SYSTEM // DECRYPTING ARCHIVE...</p>
+                <div class="skeleton-title pulse"></div>
+                <div class="skeleton-image pulse"></div>
+                <div class="skeleton-line pulse"></div>
+                <div class="skeleton-line short pulse"></div>
+                <div class="skeleton-line pulse"></div>
+            </div>
+
+            <div id="actual-content" class="actual-content" style="display: none;">
+                <div class="file-header">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #333; margin-bottom: 20px; padding-bottom: 10px;">
+                        <p id="story-date" class="meta-tag" style="border: none; margin: 0;">DATE: UNKNOWN</p>
+                        <button id="share-btn" class="btn-share">[ Share ]</button>
+                    </div>
+                    <h1 id="story-title"></h1>
+                </div>
+
+               
+
+                <div class="file-body" id="story-body">
+                </div>
+            </div>
+
+            <div id="error-state" class="error-state" style="display: none;">
+                <div class="error-icon">⚠️</div>
+                <h1 class="glitch-text">ERR_404_NOT_FOUND</h1>
+                <p>The requested archive has been purged, corrupted, or never existed.</p>
+
+                <div class="terminal-box">
+                    > ping database... <span class="fail">[FAILED]</span><br>
+                    > fetch node_<span id="missing-id">unknown</span>... <span class="fail">[NULL]</span><br>
+                    > trace route... <span class="fail">[CONNECTION SEVERED]</span>
+                </div>
+
+                <a href="javascript:history.back()" class="btn-return">ABORT & RETURN</a>
+            </div>
+
+        </div>
+    </section>
+
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAqCl5C3SFJ5ZcM3IdpzgUpsLXjHDvURtI",
+            authDomain: "fairyscript-ea67b.firebaseapp.com",
+            projectId: "fairyscript-ea67b",
+            storageBucket: "fairyscript-ea67b.firebasestorage.app",
+            messagingSenderId: "1064074742894",
+            appId: "1:1064074742894:web:bcd21b5fe6f42f704c6a7f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // 1. Get the 'id' from the URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const storyId = urlParams.get('id');
+
+        // 2. Grab the UI elements
+        const loaderState = document.getElementById('loader-state');
+        const actualContent = document.getElementById('actual-content');
+        const errorState = document.getElementById('error-state');
+
+        async function loadStory() {
+            if (!storyId) {
+                triggerError("NULL");
+                return;
+            }
+
+            try {
+                // Fetch the specific document from public_stories
+                const docRef = doc(db, "public_stories", storyId);
+                const docSnap = await getDoc(docRef);
+
+                loaderState.style.display = 'none';
+
+                if (docSnap.exists()) {
+                    const story = docSnap.data();
+
+                    // Inject data into the DOM
+                    document.getElementById('story-title').innerText = story.title;
+                    document.getElementById('story-date').innerText = "DATE: " + (story.date || "UNKNOWN");
+
+                    
+
+                    // Append audio link if it exists
+                    let audioHtml = story.audio_link ? `<br><br><div style="border:1px solid #4a90e2; padding:15px; text-align:center;"><a href="${story.audio_link}" target="_blank" style="color:#4a90e2; font-family:monospace; font-weight:bold;">[PLAY ATTACHED AUDIO LOG]</a></div>` : '';
+
+                    document.getElementById('story-body').innerHTML = story.content + audioHtml;
+
+                    actualContent.style.display = 'block';
+                } else {
+                    triggerError(storyId);
+                }
+            } catch (error) {
+                console.error("Database Error:", error);
+                loaderState.style.display = 'none';
+                triggerError("DB_CONNECTION_FAILED");
+            }
+        }
+
+        function triggerError(idText) {
+            document.getElementById('missing-id').innerText = idText;
+            errorState.style.display = 'block';
+        }
+// --- SHARE LOGIC ---
+        const shareBtn = document.getElementById('share-btn');
+        
+        shareBtn.addEventListener('click', async () => {
+            const currentUrl = window.location.href;
+            const storyTitle = document.getElementById('story-title').innerText || 'Classified File';
+
+            // Check if the browser supports the native Web Share API (Mobile devices usually do)
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: `FairyScript | ${storyTitle}`,
+                        text: `Read "${storyTitle}" on FairyScript. Reality is optional.`,
+                        url: currentUrl
+                    });
+                } catch (error) {
+                    console.log('User aborted the share sequence.', error);
+                }
+            } else {
+                // Fallback for older Desktop browsers: Copy to Clipboard
+                try {
+                    await navigator.clipboard.writeText(currentUrl);
+                    
+                    // Temporary visual feedback
+                    const originalText = shareBtn.innerText;
+                    shareBtn.innerText = "[ LINK COPIED ]";
+                    shareBtn.style.backgroundColor = "#00ff41";
+                    shareBtn.style.color = "black";
+                    
+                    setTimeout(() => {
+                        shareBtn.innerText = originalText;
+                        shareBtn.style.backgroundColor = "transparent";
+                        shareBtn.style.color = "#00ff41";
+                    }, 3000);
+                    
+                } catch (err) {
+                    alert("System Error: Could not copy link.");
+                }
+            }
+        });
+        // Initialize
+        loadStory();
+    </script>
+
+</body>
+
+</html>

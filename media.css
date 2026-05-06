@@ -1,0 +1,532 @@
+/* =========================================
+   MOBILE RESPONSIVENESS (Max Width: 768px)
+   ========================================= */
+
+/* Desktop Hamburger Hidden by Default */
+.hamburger {
+    display: none;
+    cursor: pointer;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 2000;
+}
+
+.hamburger .bar {
+    width: 25px;
+    height: 3px;
+    background-color: white;
+    transition: all 0.3s ease-in-out;
+}
+
+@media (max-width: 768px) {
+    
+    /* --- NAVBAR REDESIGN --- */
+    .navbar {
+        justify-content: center; /* Centers the logo */
+        padding: 1rem 5%;
+    }
+
+    .hamburger {
+        display: flex;
+        position: absolute;
+        left: 5%; /* Puts hamburger on the left */
+    }
+
+    /* Hide the desktop submit button, show the mobile one */
+    .desktop-submit { display: none; }
+    .mobile-submit { 
+        display: block !important; 
+        margin-top: 30px; 
+        text-align: center; 
+    }
+
+    /* The Sliding Menu (65% width, 100% height) */
+    /* --- THE PREMIUM FULL-SCREEN MENU --- */
+    .nav-links {
+        position: fixed;
+        left: -100%; /* Hidden off-screen */
+        top: 0;
+        flex-direction: column;
+        justify-content: center; /* Centers vertically */
+        align-items: center;     /* Centers horizontally */
+        background-color: rgba(5, 5, 5, 0.95); /* Nearly black */
+        backdrop-filter: blur(15px); /* Premium glass blur effect */
+        width: 80vw; /* Takes over the entire screen */
+        height: 100vh;
+        text-align: center;
+        transition: left 0.4s ease-in-out;
+        z-index: 1500;
+        padding-top: 70px;
+    }
+
+    .nav-links.active {
+        left: 0; /* Slides in to cover the screen */
+    }
+
+    /* The Standard Links */
+    .nav-links a {
+        display: block;
+        margin: 15px 0;
+        font-family: 'Cinzel', serif; /* Cinematic font */
+        font-size: 1.5rem; /* Massive, readable text */
+        text-transform: uppercase;
+        letter-spacing: 5px;
+        color: #888;
+        transition: all 0.3s ease;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+        color: #00ff41; /* Terminal green glow */
+        transform: scale(1.1); /* Slight pop effect */
+    }
+
+    /* The Submit Button (Distinct from normal links) */
+    .mobile-submit {
+        display: block !important;
+        margin-top: 50px !important;
+        font-family: 'Courier Prime', monospace !important;
+        font-size: 1.2rem !important;
+        padding: 15px 30px !important;
+        border: 1px solid #00ff41 !important;
+        color: #00ff41 !important;
+        background: rgba(0, 255, 65, 0.05);
+    }
+    
+    .mobile-submit:hover {
+        background: #00ff41;
+        color: black !important;
+    }
+
+    /* Hamburger Animation to 'X' */
+    .hamburger.active .bar:nth-child(2) { opacity: 0; }
+    .hamburger.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .hamburger.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+
+    /* --- HERO SECTION REDESIGN --- */
+    .hero {
+        flex-direction: column;
+        position: relative;
+    }
+
+    /* Image takes over the entire background */
+    .hero-image-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        z-index: 1;
+    }
+
+    /* Text overlays on top of the image */
+    .hero-text-container {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.6); /* Darkens the image so text is readable */
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    .hero-text-container h1 {
+        font-size: 3.5rem; /* Slightly smaller for mobile */
+    }
+
+    .tagline {
+        font-size: 1rem;
+    }
+
+    .gradient-overlay {
+        display: none; /* Turn off desktop gradient */
+    }
+
+    /* --- HOMEPAGE CARDS (MOBILE SHRINK) --- */
+    .cards-wrapper {
+        padding: 20px 5%; /* Reduces the massive gap around the grid on phones */
+    }
+
+    .card {
+        height: 440px; /* Significantly shorter on mobile */
+        padding: 20px; /* Less padding so text still fits */
+    }
+
+    .card h3 {
+        font-size: 1.5rem; /* Slightly smaller title */
+        margin-bottom: 10px;
+    }
+
+    .card p {
+        font-size: 0.85rem; /* Smaller text */
+        margin-bottom: 15px;
+    }
+
+    /* 1. Kill the horizontal seam showing through the sidebar */
+    .navbar {
+        border-bottom: none !important; 
+    }
+
+    /* 2. Force the active line to hug the text, not stretch across the screen */
+    .nav-links a {
+        display: inline-block !important;
+        width: auto;
+    }
+
+    /* 3. Make the active line match your hacker-green theme instead of white */
+    .nav-links a.active {
+        border-bottom: 2px solid #00ff41 !important;
+    }
+
+   /* --- LEGAL PAGE MOBILE FIX --- */
+    .legal-section {
+        height: auto !important; 
+        overflow: visible !important; 
+        padding: 100px 0 20px 0 !important; /* REMOVED 5% horizontal padding */
+    }
+    
+    .dossier-container {
+        max-height: none !important;
+        padding: 20px 15px !important; /* Smashed the 40px padding down to 15px */
+        border-left: none !important; /* Removed side borders to make it full-width */
+        border-right: none !important;
+        border-radius: 0 !important;
+    }
+
+    /* Shrink the Typography */
+    .dossier-title {
+        font-size: 1.8rem !important; /* Scaled down from 3rem */
+        margin-bottom: 20px !important;
+    }
+
+    .dossier-date {
+        font-size: 0.8rem !important;
+        margin-bottom: 30px !important;
+    }
+
+    .legal-grid {
+        display: flex;
+        flex-direction: column; 
+    }
+
+    .legal-content {
+        overflow-y: visible !important; 
+        padding-right: 0 !important; /* Removed scrollbar buffer */
+        font-size: 0.9rem !important; /* Shrunk body text */
+        line-height: 1.6 !important;
+    }
+    
+    .legal-block h2 {
+        font-size: 1.3rem !important; /* Shrunk subheaders */
+    }
+
+    .legal-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #333;
+        gap: 20px;
+    }
+    
+    .legal-link {
+        font-size: 0.85rem !important;
+        white-space: nowrap; /* Stops navigation links from wrapping to a second line */
+    }
+
+    /* --- ABOUT PAGE MOBILE FIX --- */
+    .about-hero {
+        padding: 120px 20px 50px 20px !important; /* Tightens the massive padding */
+    }
+
+    .content-box h1 {
+        font-size: 2.5rem !important; /* Shrinks the massive title */
+    }
+
+   .text-block {
+        text-align: center !important; 
+        border-left: none !important; /* Kills the desktop vertical line */
+        padding-left: 0 !important; 
+        
+        /* NEW: Draws the horizontal divider ONLY on mobile */
+        border-top: 1px solid #333 !important; 
+        padding-top: 40px !important; /* Breathing room inside the line */
+        margin-top: 40px !important; /* Breathing room outside the line */
+    }
+
+    .text-block h2 {
+        font-size: 1.5rem !important; 
+    }
+
+    .text-block p {
+        font-size: 0.95rem !important; 
+        line-height: 1.6 !important;
+    }
+
+    .team-grid {
+        gap: 30px !important; /* Brings the team cards closer together */
+    }
+
+    /* --- CONTACT PAGE MOBILE FIX --- */
+    .contact-section {
+        padding: 120px 20px 50px 20px !important; /* Strips the massive 5% desktop padding */
+        min-height: auto !important; /* Allows the page to flow naturally */
+    }
+
+    .contact-grid {
+        grid-template-columns: 1fr !important; /* Stacks Info (Top) and Form (Bottom) */
+        gap: 40px !important; /* Tightens the space between the two halves */
+    }
+
+    /* Center the top text section */
+    .contact-info {
+        text-align: center; 
+    }
+
+    .contact-info h1 {
+        font-size: 2.5rem !important; /* Shrinks the massive header */
+    }
+
+    .contact-info .subtitle {
+        font-size: 0.95rem !important;
+        margin-bottom: 30px !important;
+    }
+
+    /* Make the social buttons fill the screen and center their text */
+    .social-links {
+        align-items: center; 
+    }
+    
+    .social-btn {
+        width: 100%;
+        justify-content: center; 
+        padding: 15px !important;
+    }
+
+    .social-btn i {
+        margin-right: 10px !important;
+    }
+
+    /* Tighten the terminal form so it doesn't overflow the screen */
+    .terminal-form {
+        padding: 25px !important; 
+    }
+
+    .input-group {
+        margin-bottom: 20px !important;
+    }
+
+    .btn-transmit {
+        padding: 12px !important;
+        font-size: 0.9rem !important;
+    }
+
+    /* --- SUBMIT PAGE MOBILE FIX --- */
+    .submit-section {
+        padding: 100px 15px 30px 15px !important; /* Drastically cuts outer padding */
+    }
+
+    /* Reveal and style the mobile back button */
+    .mobile-back-btn {
+        display: inline-block !important;
+        color: #ff5f56;
+        font-family: 'Courier Prime', monospace;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        text-decoration: none;
+        border-bottom: 1px solid #ff5f56;
+        padding-bottom: 3px;
+    }
+
+    .submit-header {
+        margin-bottom: 30px !important;
+    }
+
+    .submit-header h1 {
+        font-size: 2.2rem !important; /* Shrinks the title */
+    }
+
+    .rules-box {
+        padding: 15px !important;
+        margin-bottom: 30px !important;
+    }
+
+    /* Compacting the Form Container */
+    .submission-form {
+        padding: 15px !important; /* Tight container padding */
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr !important; /* Stacks the Author and Title inputs */
+        gap: 15px !important; /* Shrinks the gap between them */
+    }
+
+    .form-group {
+        margin-bottom: 20px !important;
+    }
+
+    /* Compacting the Inputs (10px is the minimum safe touch target) */
+    input[type="text"], textarea {
+        padding: 10px !important; 
+        font-size: 0.95rem !important;
+    }
+
+    /* Stacking the Category Radio Buttons */
+    .radio-group {
+        flex-direction: column !important;
+        gap: 10px !important;
+    }
+
+    .radio-box span {
+        padding: 12px !important;
+    }
+
+    /* Compacting the Tabs */
+    .tab-btn {
+        padding: 10px !important;
+        font-size: 0.8rem !important;
+    }
+
+    /* Shrink the Abort Mission button on mobile */
+    .navbar .btn-submit {
+        padding: 8px 12px !important;
+        font-size: 0.7rem !important;
+        white-space: nowrap !important; /* Prevents the text from breaking into two lines */
+    }
+
+    .navbar {
+        gap: 20px !important; /* Forces a 20px physical gap between the logo and the button */
+    }
+
+    /* --- HISTORY PAGE MOBILE FIX --- */
+    
+    /* 1. Shrink the hero text on the background image */
+    .history-content h1 {
+        font-size: 2.2rem !important; /* Scaled down from 4rem */
+        
+    }
+
+    .history-content p {
+        font-size: 0.9rem !important;
+        padding: 0 10px !important; /* Keeps text from touching screen edges */
+    }
+
+    .classification-stamp {
+        font-size: 0.7rem !important;
+        margin-top: 25px !important;
+    }
+
+    /* 2. Fix the 4 Filter Icons so they don't break the screen width */
+    .archive-filters {
+        padding: 20px 10px !important;
+        gap: 15px !important;
+        flex-wrap: wrap !important; /* Forces them to neatly stack if the screen is too narrow */
+    }
+
+    .filter {
+        font-size: 0.8rem !important; /* Slightly smaller text for the filter buttons */
+    }
+
+    /* 3. Force the stories to follow 1 by 1 */
+    .archive-section {
+        padding-bottom: 50px !important;
+    }
+
+    .archive-grid {
+        grid-template-columns: 1fr !important; /* Forces exactly one card per row */
+        padding: 40px 15px !important; /* Strips the massive 5% desktop padding */
+        gap: 30px !important;
+    }
+
+    /* --- FANTASY PAGE MOBILE FIX --- */
+    
+    /* 1. Shrink the hero text */
+    .library-content h1 {
+        font-size: 2.5rem !important; /* Scaled down from a massive 4.5rem */
+        margin-bottom: 10px !important;
+    }
+
+    .library-content p {
+        font-size: 0.95rem !important;
+        padding: 0 10px !important;
+    }
+
+    .archive-label {
+        font-size: 0.7rem !important;
+        margin-top: 40px !important;
+    }
+
+    /* 2. Force the library volumes to follow 1 by 1 */
+    .library-section {
+        padding: 50px 15px !important; /* Strips the massive 100px 5% desktop padding */
+    }
+
+    .library-grid {
+        grid-template-columns: 1fr !important; /* Forces exactly one card per row */
+        gap: 30px !important;
+    }
+
+    /* 3. Tighten the card padding so text isn't crushed */
+    .library-card {
+        padding: 25px !important; /* Shrunk down from 40px */
+    }
+    
+    .library-card h3 {
+        font-size: 1.5rem !important; /* Slightly smaller volume title */
+    }
+/* --- READER PAGE MOBILE FIX --- */
+    
+    /* 1. The Minimalist Header Fix */
+    .navbar {
+        gap: 20px !important; /* Forces the 20px gap you asked for */
+    }
+
+    .navbar .btn-submit {
+        padding: 8px 12px !important;
+        font-size: 0.7rem !important; /* Shrinks the long text */
+        white-space: nowrap !important; /* Stops it from breaking into two lines */
+    }
+
+    /* 2. Content Spacing Fixes */
+    .reader-section {
+        padding: 100px 10px 30px 10px !important; /* Kills the 5% desktop padding */
+    }
+
+    .file-container {
+        padding: 20px !important; /* Smashes the 50px padding down so text fits */
+        border-radius: 0 !important; /* Makes it sit flush on the phone screen */
+    }
+
+    /* 3. Typography and Layout Adjustments */
+    .file-header h1 {
+        font-size: 1.8rem !important; /* Scaled down from a massive 3rem */
+        margin-bottom: 20px !important;
+    }
+
+    .file-visual {
+        height: 200px !important; /* Prevents the image from taking over the whole screen */
+        margin-bottom: 20px !important;
+    }
+
+    .file-body {
+        font-size: 0.95rem !important; /* Slightly smaller for readability */
+        line-height: 1.6 !important;
+    }
+
+    /* 4. Fix the Date & Share Button Layout */
+    .file-header > div {
+        flex-direction: column !important; /* Stacks the Date and Share button vertically */
+        align-items: flex-start !important;
+        gap: 15px !important;
+    }
+
+    .btn-share {
+        width: 100% !important; /* Makes the transmit button span the full width of the phone */
+        text-align: center !important;
+        padding: 12px !important;
+    }
+   
+}

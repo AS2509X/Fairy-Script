@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Reality | FairyScript</title>
+    <link rel="icon" type="image/png" href="image/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="media.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Courier+Prime&family=Montserrat:wght@300;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">FairyScript.</div>
+        <a href="index.html" class="btn-submit">Abort Mission</a>
+    </nav>
+
+    <section class="submit-section">
+        <div class="submit-container">
+
+            <div class="submit-header">
+                <h1>UPLOAD PROTOCOL</h1>
+                <p>Warning: Non-compliant stories will be purged.</p>
+            </div>
+
+            <div class="rules-box">
+                <h3>// SUBMISSION CRITERIA</h3>
+                <ul>
+                    <li><strong>[01] Originality:</strong> AI-generated story is detected and rejected. Use your own
+                        brain.</li>
+                    <li><strong>[02] Grammar:</strong> If we can't read it, we won't publish it. Use spellcheck.</li>
+                    <li><strong>[03] Impact:</strong> Don't just write words. Make us feel something.</li>
+                    <li><strong>[04] Format:</strong> No walls of text. Break it into paragraphs.</li>
+                </ul>
+            </div>
+
+            <form class="submission-form" id="storyForm">
+
+                <div class="form-group">
+                    <label>SELECT CATEGORY</label>
+                    <div class="radio-group">
+                        <label class="radio-box">
+                            <input type="radio" name="category" value="fantasy" checked>
+                            <span>The Library (Fantasy)</span>
+                        </label>
+                        <label class="radio-box">
+                            <input type="radio" name="category" value="history">
+                            <span>The Archives (History)</span>
+                        </label>
+                        <label class="radio-box">
+                            <input type="radio" name="category" value="simulation">
+                            <span>The Simulation (Game)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>CODENAME (Author)</label>
+                        <input type="text" placeholder="Anonymous or Alias" required>
+                    </div>
+                    <div class="form-group">
+                        <label>TITLE OF REALITY</label>
+                        <input type="text" placeholder="e.g. The infinite nap" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 30px;">
+                    <label>CONTACT INFORMATION</label>
+                    <input type="text" id="author-contact"
+                        placeholder="Email, X/Twitter, or LinkedIn... how do we reach you?" required>
+                </div>
+                <div class="form-group">
+                    <label>INPUT METHOD</label>
+
+                    <div class="input-tabs">
+                        <button type="button" class="tab-btn active" id="tab-text">MANUAL OVERRIDE (TEXT)</button>
+                        <button type="button" class="tab-btn" id="tab-audio">VOICE LOG (AUDIO)</button>
+                    </div>
+
+                    <div id="input-text-area" class="input-panel active">
+                        <textarea rows="10" placeholder="Begin typing your narrative here..."></textarea>
+                        <div class="word-count">0 / 2000 words</div>
+                    </div>
+
+                    <div id="input-audio-area" class="input-panel" style="display: none;">
+                        <div class="audio-interface">
+                            <label for="audio-upload" class="btn-audio upload-only">
+                                UPLOAD VOICE LOG (.MP3, .WAV)
+                            </label>
+                            <input type="file" id="audio-upload" accept="audio/*" style="display: none;">
+                        </div>
+
+                        <div class="audio-terminal">
+                            <p id="audio-status">> SYSTEM WAITING FOR SECURE UPLOAD...</p>
+                            <div class="file-details" id="file-details" style="display: none;">
+                                <span class="data-label">FILE:</span> <span id="file-name"
+                                    class="data-value">None</span><br>
+                                <span class="data-label">SIZE:</span> <span id="file-size" class="data-value">0
+                                    MB</span>
+                            </div>
+                        </div>
+                        <p class="warning-text">Protocol: Audio logs are manually transcribed by system admins and
+                            purged from servers within 24 hours.</p>
+                    </div>
+
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="consent" required>
+                    <label for="consent">I confirm this is my original work and I give FairyScript permission to display
+                        it.</label>
+                </div>
+
+                <button type="submit" class="btn-upload">INITIATE UPLOAD</button>
+            </form>
+            <div style="text-align: center; margin-top: 25px;">
+                <p style="color: #666; font-size: 0.85rem; font-family: 'Courier Prime', monospace;">
+                    Transmission failing? System error? <br>
+                    <a href="contact.html"
+                        style="color: #4a90e2; text-decoration: underline; transition: color 0.3s;">Establish a
+                        connection with the Architects.</a>
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+    <script type="module">
+        // 1. Import Firebase from Google CDN
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        // 2. Your Exact Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAqCl5C3SFJ5ZcM3IdpzgUpsLXjHDvURtI",
+            authDomain: "fairyscript-ea67b.firebaseapp.com",
+            projectId: "fairyscript-ea67b",
+            storageBucket: "fairyscript-ea67b.firebasestorage.app",
+            messagingSenderId: "1064074742894",
+            appId: "1:1064074742894:web:bcd21b5fe6f42f704c6a7f"
+        };
+        // --- TOAST NOTIFICATION ENGINE ---
+        window.showToast = function (message, type = 'system') {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `> ${message}`;
+            container.appendChild(toast);
+
+            // Auto-destroy after 4 seconds
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease-out forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        };
+        // 3. Initialize Firebase and Firestore
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- UI LOGIC (Word Count & Tabs) ---
+        const textarea = document.querySelector('textarea');
+        const countDisplay = document.querySelector('.word-count');
+
+        textarea.addEventListener('input', () => {
+            const words = textarea.value.trim().split(/\s+/).length;
+            countDisplay.innerText = textarea.value === '' ? '0 / 2000 words' : `${words} / 2000 words`;
+            if (words > 2000) { countDisplay.style.color = '#ff5f56'; }
+            else { countDisplay.style.color = '#666'; }
+        });
+
+        const tabText = document.getElementById('tab-text');
+        const tabAudio = document.getElementById('tab-audio');
+        const panelText = document.getElementById('input-text-area');
+        const panelAudio = document.getElementById('input-audio-area');
+
+        tabText.addEventListener('click', () => {
+            tabText.classList.add('active');
+            tabAudio.classList.remove('active');
+            panelText.style.display = 'block';
+            panelAudio.style.display = 'none';
+        });
+
+        tabAudio.addEventListener('click', () => {
+            tabAudio.classList.add('active');
+            tabText.classList.remove('active');
+            panelAudio.style.display = 'block';
+            panelText.style.display = 'none';
+        });
+
+        const audioUpload = document.getElementById('audio-upload');
+        const audioStatus = document.getElementById('audio-status');
+        const fileDetails = document.getElementById('file-details');
+        const fileNameDisplay = document.getElementById('file-name');
+        const fileSizeDisplay = document.getElementById('file-size');
+
+        audioUpload.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                audioStatus.innerText = `> UPLOAD STAGED. READY FOR TRANSMISSION.`;
+                audioStatus.style.color = "#00ff41";
+                fileNameDisplay.innerText = file.name;
+                fileSizeDisplay.innerText = `${fileSizeMB} MB`;
+                fileDetails.style.display = 'block';
+            }
+        });
+
+        // --- DATABASE & CLOUD AUDIO SUBMIT LOGIC ---
+        const submitBtn = document.querySelector('.btn-upload');
+
+        document.getElementById('storyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.innerText = "UPLOADING...";
+            submitBtn.style.backgroundColor = "#ff5f56";
+            submitBtn.style.color = "black";
+            submitBtn.disabled = true;
+
+            try {
+                // 1. Gather Meta Data
+                const category = document.querySelector('input[name="category"]:checked').value;
+                const codename = document.querySelectorAll('.form-grid input')[0].value;
+                const title = document.querySelectorAll('.form-grid input')[1].value;
+                const contactInfo = document.getElementById('author-contact').value.trim(); // Gather contact securely
+
+                // 2. Determine Input Method
+                const isText = tabText.classList.contains('active');
+                let submissionType = isText ? 'text' : 'audio';
+                let contentBody = '';
+                let finalAudioUrl = null;
+
+                if (isText) {
+                    contentBody = textarea.value;
+                    if (!contentBody.trim()) throw new Error("Text content is empty.");
+                } else {
+                    if (audioUpload.files.length === 0) throw new Error("No audio file selected.");
+
+                    const file = audioUpload.files[0];
+                    const audioStatus = document.getElementById('audio-status');
+
+                    audioStatus.innerText = "> TRANSMITTING AUDIO TO SECURE CLOUD...";
+                    audioStatus.style.color = "#f5a623";
+
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('upload_preset', 'fairyscript_assets');
+                    const cloudName = 'davzldfd3'; // ENSURE THIS IS YOUR CLOUD NAME
+
+                    const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`;
+
+                    const cloudResponse = await fetch(cloudinaryUrl, { method: 'POST', body: formData });
+                    if (!cloudResponse.ok) throw new Error("Cloudinary transmission failed.");
+
+                    const cloudData = await cloudResponse.json();
+                    finalAudioUrl = cloudData.secure_url;
+                    contentBody = `[AUDIO LOG LOGGED. SECURE URL ATTACHED]`;
+                }
+
+                // 3. Push to Firebase Database
+                const docRef = await addDoc(collection(db, "pending_submissions"), {
+                    author_codename: codename,
+                    author_contact: contactInfo, // Saves to database
+                    title: title,
+                    category: category,
+                    type: submissionType,
+                    content: contentBody,
+                    audio_link: finalAudioUrl,
+                    status: "pending",
+                    timestamp: serverTimestamp()
+                });
+
+                
+                // 4. Success State
+                showToast(`SYSTEM MESSAGE: Upload Successful. Document ID: ${docRef.id}`, 'success');
+                document.getElementById('storyForm').reset();
+                submitBtn.innerText = "INITIATE UPLOAD";
+                submitBtn.disabled = false;
+
+                if (!isText) {
+                    document.getElementById('audio-status').innerText = "> SYSTEM WAITING FOR SECURE UPLOAD...";
+                    document.getElementById('audio-status').style.color = "#4a90e2";
+                    document.getElementById('file-details').style.display = 'none';
+                }
+
+            } catch (error) {
+                console.error("System Error: ", error);
+                showToast(`SYSTEM ERROR: ${error.message}`, 'error');
+                submitBtn.innerText = "INITIATE UPLOAD";
+                submitBtn.style.backgroundColor = "";
+                submitBtn.style.color = "";
+                submitBtn.disabled = false;
+            }
+        });
+
+
+    </script>
+    <nav style="margin-top: 20px; text-align: right;">
+        <a href="admin.html" style="color: #ff5f56; text-decoration: none; font-size: 12px;">[SYS_ADMIN ACCESS]</a>
+    </nav>
+</body>
+
+</html>

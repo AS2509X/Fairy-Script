@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FairyScript // Admin Terminal</title>
+    <link rel="icon" type="image/png" href="image/favicon.png">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 2rem;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.5rem;
+        }
+
+        .header-actions a,
+        .header-actions button {
+            padding: 5px 10px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: 1px solid;
+            margin-left: 10px;
+        }
+
+        .btn-public {
+            color: #4a90e2;
+            border-color: #4a90e2;
+            background: transparent;
+        }
+
+        .btn-logout {
+            background-color: #ff5f56;
+            color: black;
+            border-color: #ff5f56;
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            height: calc(100vh - 100px);
+        }
+
+        .panel {
+            background: #111;
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: #1a1a1a;
+            padding: 15px;
+            color: white;
+            border-bottom: 1px solid #333;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .panel-content {
+            padding: 15px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        /* Table (Left Side) */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th,
+        td {
+            border: 1px solid #333;
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+            word-wrap: break-word;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #1a1a1a;
+            color: #fff;
+        }
+
+        /* Buttons & Badges */
+        .type-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #333;
+            color: #fff;
+            font-size: 10px;
+            border-radius: 3px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .status-pending {
+            background: #ffbd2e;
+            color: black;
+        }
+
+        .status-read {
+            background: #4a90e2;
+            color: black;
+        }
+
+        .status-replied {
+            background: #00ff41;
+            color: black;
+        }
+
+        .btn {
+            padding: 5px 10px;
+            border: none;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-right: 5px;
+            font-size: 0.8rem;
+        }
+
+        .btn-approve {
+            background-color: #00ff41;
+            color: #0a0a0a;
+        }
+
+        .btn-reject {
+            background-color: #ff5f56;
+            color: #0a0a0a;
+        }
+
+        .btn-edit {
+            background-color: #f5a623;
+            color: #0a0a0a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Message Cards (Right Side) */
+        .message-card {
+            background: #000;
+            border: 1px solid #333;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .msg-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 5px;
+        }
+
+        .msg-body {
+            color: #ccc;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .msg-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .msg-actions button {
+            background: transparent;
+            border: 1px solid #666;
+            color: #666;
+            padding: 3px 8px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .msg-actions button:hover {
+            border-color: white;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-header">
+        <h1>[SYS_ADMIN] // Command Center</h1>
+        <div class="header-actions">
+            <a href="submit.html" class="btn-public">PUBLIC TERMINAL</a>
+            <button id="logout-btn" class="btn-logout">LOGOUT</button>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <div class="panel" style="grid-column: 1 / -1; margin-bottom: 0;">
+            <div class="panel-header">FANTASY VOLUME MANAGEMENT (CREATE FOLDER)</div>
+            <div class="panel-content" style="display:flex; gap:10px; align-items: center;">
+                <input type="text" id="new-vol-tag" placeholder="Tag ID (e.g., 'horror')"
+                    style="width:15%; background:#111; color:#00ff41; border:1px solid #333; padding:10px;">
+                <input type="text" id="new-vol-title" placeholder="Volume Title (e.g., 'The Nightmare')"
+                    style="width:25%; background:#111; color:#00ff41; border:1px solid #333; padding:10px;">
+                <input type="text" id="new-vol-desc" placeholder="Short Description for the card..."
+                    style="width:40%; background:#111; color:#00ff41; border:1px solid #333; padding:10px;">
+                <button id="btn-create-vol" class="btn btn-approve" style="width:20%; padding:10px;">CREATE
+                    VOLUME</button>
+            </div>
+        </div>
+        <div class="panel" style="display: flex; flex-direction: column;">
+            
+            <div class="panel-header" style="color: #d4af37;">PENDING ARCHIVES // HISTORY</div>
+            <div class="panel-content" style="padding: 0; max-height: 40vh; overflow-y: auto; border-bottom: 2px solid #333;">
+                <table>
+                    <thead>
+                        <tr><th style="width: 20%;">Meta</th><th style="width: 60%;">Content</th><th style="width: 20%;">Action</th></tr>
+                    </thead>
+                    <tbody id="history-queue-body">
+                        <tr><td colspan="3" class="empty-state">SCANNING HISTORY...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-header" style="color: #4a90e2; border-top: 1px solid #111;">PENDING ARCHIVES // FANTASY</div>
+            <div class="panel-content" style="padding: 0; max-height: 40vh; overflow-y: auto;">
+                <table>
+                    <thead>
+                        <tr><th style="width: 20%;">Meta</th><th style="width: 60%;">Content</th><th style="width: 20%;">Action</th></tr>
+                    </thead>
+                    <tbody id="fantasy-queue-body">
+                        <tr><td colspan="3" class="empty-state">SCANNING FANTASY...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">COMMUNICATIONS LINK (INBOX)</div>
+            <div class="panel-content" id="inbox-container">
+                <div class="empty-state">SCANNING FREQUENCIES...</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, updateDoc, query, orderBy, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAqCl5C3SFJ5ZcM3IdpzgUpsLXjHDvURtI",
+            authDomain: "fairyscript-ea67b.firebaseapp.com",
+            projectId: "fairyscript-ea67b",
+            storageBucket: "fairyscript-ea67b.firebasestorage.app",
+            messagingSenderId: "1064074742894",
+            appId: "1:1064074742894:web:bcd21b5fe6f42f704c6a7f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // --- AUTHENTICATION BOUNCER ---
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.replace("login.html");
+            } else {
+                loadFantasyVolumes().then(() => {
+                    loadQueue();
+                    loadMessages();
+                });
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            signOut(auth).then(() => {
+                window.location.replace("login.html");
+            });
+        });
+
+        // --- LEFT PANEL: STORY LOGIC ---
+        const queueBody = document.getElementById('queue-body');
+        let availableFantasyVolumes = [];
+
+        // Fetch available volumes from the database
+        async function loadFantasyVolumes() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "fantasy_volumes"));
+                availableFantasyVolumes = [];
+                querySnapshot.forEach(doc => {
+                    availableFantasyVolumes.push(doc.data());
+                });
+            } catch (error) {
+                console.error("Failed to load volumes:", error);
+            }
+        }
+
+        // Handle creating a new volume
+        document.getElementById('btn-create-vol').addEventListener('click', async () => {
+            const tag = document.getElementById('new-vol-tag').value.toLowerCase().trim();
+            const title = document.getElementById('new-vol-title').value.trim();
+            const desc = document.getElementById('new-vol-desc').value.trim();
+
+            if (!tag || !title || !desc) { alert("Fill all volume fields."); return; }
+
+            try {
+                await setDoc(doc(db, "fantasy_volumes", tag), {
+                    tag: tag,
+                    title: title,
+                    description: desc,
+                    timestamp: new Date()
+                });
+                alert("VOLUME CREATED SUCCESSFULLY.");
+                document.getElementById('new-vol-tag').value = '';
+                document.getElementById('new-vol-title').value = '';
+                document.getElementById('new-vol-desc').value = '';
+                loadFantasyVolumes(); // Reload the list
+            } catch (error) {
+                alert("CREATION FAILED: " + error.message);
+            }
+        });
+      async function loadQueue() {
+            const historyBody = document.getElementById('history-queue-body');
+            const fantasyBody = document.getElementById('fantasy-queue-body');
+            
+            try {
+                const querySnapshot = await getDocs(collection(db, "pending_submissions"));
+                
+                historyBody.innerHTML = '';
+                fantasyBody.innerHTML = '';
+                let historyCount = 0;
+                let fantasyCount = 0;
+
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const id = docSnap.id;
+
+                    // Determine Status Badges
+                    let audioHtml = data.audio_link ? `<br><br><a href="${data.audio_link}" target="_blank" style="color:#4a90e2;">[LISTEN TO AUDIO]</a>` : '';
+                    let imageStatus = data.cover_image ? '<span style="color:#00ff41;">Cover Uploaded</span>' : '<span style="color:#ff5f56;">No Cover</span>';
+                    if(data.category === 'fantasy') imageStatus = '<span style="color:#888;">Image N/A</span>';
+
+                    // Determine Contact Display
+                    let contactDisplay = data.author_contact ? `<br><span style="color:#f5a623; font-size:11px; font-weight:bold;">COMM: ${data.author_contact}</span>` : '<br><span style="color:#ff5f56; font-size:11px;">NO COMM LINK</span>';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>
+                            <strong>${data.title}</strong><br>
+                            <span style="color:#888;">By: ${data.author_codename}</span>
+                            ${contactDisplay}<br>
+                            <span class="type-badge" style="margin-top:8px;">${data.category}</span><br>
+                            <span style="font-size:10px;">${imageStatus}</span>
+                        </td>
+                        <td id="content-${id}">${data.content} ${audioHtml}</td>
+                        <td>
+                            <button class="btn btn-edit" data-id="${id}" style="margin-bottom: 5px;">Edit</button><br>
+                            <button class="btn btn-approve" data-id="${id}" style="margin-bottom: 5px;">Approve</button><br>
+                            <button class="btn btn-reject" data-id="${id}">Reject</button>
+                        </td>
+                    `;
+
+                    // Route to the correct table
+                    if (data.category === 'history') {
+                        historyBody.appendChild(tr);
+                        historyCount++;
+                    } else if (data.category === 'fantasy') {
+                        fantasyBody.appendChild(tr);
+                        fantasyCount++;
+                    }
+
+                    // --- EDIT BUTTON LOGIC ---
+                    const editBtn = tr.querySelector('.btn-edit');
+                    const contentCell = tr.querySelector(`#content-${id}`);
+
+                    editBtn.addEventListener('click', async () => {
+                        if (editBtn.innerText === "EDIT") {
+                            const isHistory = data.category === 'history';
+
+                            let tagOptions = '';
+                            let imageUploadField = '';
+
+                            if (isHistory) {
+                                tagOptions = `
+                                    <option value="war" ${data.tag === 'war' ? 'selected' : ''}>War</option>
+                                    <option value="betrayal" ${data.tag === 'betrayal' ? 'selected' : ''}>Betrayal</option>
+                                    <option value="mystery" ${data.tag === 'mystery' ? 'selected' : ''}>Mystery</option>
+                                `;
+                                imageUploadField = `
+                                    <div style="margin-bottom:10px;">
+                                        <label style="font-size: 10px; color: #888; display:block; margin-bottom:3px;">UPLOAD COVER IMAGE (PC)</label>
+                                        <input type="file" id="edit-img-file-${id}" accept="image/*" style="width:100%; background:#111; color:#00ff41; border:1px solid #333; padding:5px;">
+                                    </div>
+                                `;
+                            } else {
+                                // Fantasy Options (Dynamic Dropdown, NO IMAGE)
+                                tagOptions = `<option value="">Select Target Volume...</option>`;
+                                availableFantasyVolumes.forEach(vol => {
+                                    tagOptions += `<option value="${vol.tag}" ${data.tag === vol.tag ? 'selected' : ''}>${vol.title}</option>`;
+                                });
+                                imageUploadField = ``; 
+                            }
+
+                            contentCell.innerHTML = `
+                                ${imageUploadField}
+                                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                                    <input type="text" id="edit-title-${id}" placeholder="Story Title..." value="${data.title || ''}" style="width:70%; background:#111; color:#00ff41; border:1px solid #333; padding:5px;">
+                                    <select id="edit-tag-${id}" style="width:30%; background:#111; color:#00ff41; border:1px solid #333; padding:5px;">
+                                        <option value="all">Assign Category Tag...</option>
+                                        ${tagOptions}
+                                    </select>
+                                </div>
+                                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                                    <input type="text" id="edit-author-${id}" placeholder="Author Name..." value="${data.author_codename || ''}" style="width:50%; background:#111; color:#00ff41; border:1px solid #333; padding:5px;">
+                                    <input type="text" id="edit-date-${id}" placeholder="Date (e.g. 2026 or 480 BC)..." value="${data.date || ''}" style="width:50%; background:#111; color:#00ff41; border:1px solid #333; padding:5px;">
+                                </div>
+                                <input type="text" id="edit-desc-${id}" placeholder="Short Card Description..." value="${data.short_description || ''}" style="width:100%; margin-bottom:10px; background:#111; color:#00ff41; border:1px solid #333; padding:5px;">
+                                <div style="margin-bottom:10px;">
+                                    <label style="color:#00ff41; cursor:pointer; font-size:12px;">
+                                        <input type="checkbox" id="edit-audio-toggle-${id}" ${data.show_audio !== false ? 'checked' : ''}> 
+                                        PUBLISH AUDIO PLAYER ON SITE
+                                    </label>
+                                </div>
+                                <textarea id="edit-box-${id}" style="width:100%; height:120px; background:#111; color:#00ff41; border:1px solid #333; padding:10px;">${data.content}</textarea> 
+                                ${audioHtml}
+                            `;
+                            editBtn.innerText = "SAVE";
+                            editBtn.style.backgroundColor = "#4a90e2";
+                        } else {
+                            editBtn.innerText = "UPLOADING...";
+                            let finalImgUrl = data.cover_image || ""; 
+                            const isHistory = data.category === 'history';
+                            
+                            // Only attempt Cloudinary upload if it's History
+                            if (isHistory) {
+                                try {
+                                    const fileInput = document.getElementById(`edit-img-file-${id}`);
+                                    if (fileInput && fileInput.files && fileInput.files[0]) {
+                                        const formData = new FormData();
+                                        formData.append('file', fileInput.files[0]);
+                                        formData.append('upload_preset', 'fairyscript_assets'); 
+                                        const cloudName = 'davzldfd3'; // MUST BE YOUR CLOUD NAME
+                                        
+                                        const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                                            method: 'POST', body: formData
+                                        });
+                                        
+                                        if (!cloudRes.ok) alert("WARNING: Image upload rejected. Saving text data only.");
+                                        else {
+                                            const cloudData = await cloudRes.json();
+                                            finalImgUrl = cloudData.secure_url; 
+                                        }
+                                    }
+                                } catch (err) {
+                                    console.error(err);
+                                }
+                            }
+
+                            try {
+                                await updateDoc(doc(db, "pending_submissions", id), {
+                                    title: document.getElementById(`edit-title-${id}`).value,
+                                    tag: document.getElementById(`edit-tag-${id}`).value,
+                                    content: document.getElementById(`edit-box-${id}`).value,
+                                    author_codename: document.getElementById(`edit-author-${id}`).value,
+                                    date: document.getElementById(`edit-date-${id}`).value, // Saves date for both
+                                    short_description: document.getElementById(`edit-desc-${id}`).value,
+                                    show_audio: document.getElementById(`edit-audio-toggle-${id}`).checked,
+                                    cover_image: finalImgUrl
+                                });
+                                loadQueue(); 
+                            } catch (error) {
+                                alert(`DATABASE UPDATE FAILED: ${error.message}`);
+                                editBtn.innerText = "SAVE";
+                            }
+                        }
+                    });
+
+                    // --- APPROVE/REJECT BUTTONS ---
+                    tr.querySelector('.btn-approve').addEventListener('click', () => approveSubmission(id));
+                    tr.querySelector('.btn-reject').addEventListener('click', () => rejectSubmission(id));
+                });
+
+                // Handle empty states
+                if (historyCount === 0) historyBody.innerHTML = '<tr><td colspan="3" class="empty-state">NO PENDING HISTORY LOGS.</td></tr>';
+                if (fantasyCount === 0) fantasyBody.innerHTML = '<tr><td colspan="3" class="empty-state">NO PENDING FANTASY LOGS.</td></tr>';
+
+            } catch (error) {
+                historyBody.innerHTML = `<tr><td colspan="3" class="empty-state" style="color:red;">ERROR: ${error.message}</td></tr>`;
+            }
+        }
+
+        async function approveSubmission(id) {
+            try {
+                // 1. Fetch the absolute latest, freshly edited data from the database
+                const docRef = doc(db, "pending_submissions", id);
+                const docSnap = await getDoc(docRef);
+
+                if (!docSnap.exists()) {
+                    alert("Error: Document not found in pending queue.");
+                    return;
+                }
+
+                const freshData = docSnap.data();
+
+                // 2. Check the fresh data for the cover image
+                if (!freshData.cover_image) {
+                    const proceed = confirm("Warning: No cover image attached. The card will use a default background. Approve anyway?");
+                    if (!proceed) return;
+                } else {
+                    const finalConfirm = confirm("Push to live database?");
+                    if (!finalConfirm) return;
+                }
+
+                // 3. Push the correct, updated data to the public collection
+                await setDoc(doc(db, "public_stories", id), { ...freshData, status: "approved" });
+                await deleteDoc(doc(db, "pending_submissions", id));
+
+                loadQueue(); // Refresh the table
+            } catch (error) {
+                alert(`APPROVAL FAILED: ${error.message}`);
+            }
+        }
+
+        async function rejectSubmission(id) {
+            if (!confirm("Permanently delete?")) return;
+            await deleteDoc(doc(db, "pending_submissions", id));
+            loadQueue();
+        }
+
+        // --- RIGHT PANEL: MESSAGE LOGIC (Unchanged) ---
+        const inboxContainer = document.getElementById('inbox-container');
+
+        async function loadMessages() {
+            try {
+                const q = query(collection(db, "contact_messages"), orderBy("timestamp", "desc"));
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    inboxContainer.innerHTML = '<div class="empty-state">NO INCOMING SIGNALS.</div>';
+                    return;
+                }
+
+                inboxContainer.innerHTML = '';
+
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const id = docSnap.id;
+
+                    let dateStr = "Unknown Date";
+                    if (data.timestamp) {
+                        const dateObj = data.timestamp.toDate();
+                        dateStr = dateObj.toLocaleDateString() + ' ' + dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    }
+
+                    let badgeClass = "status-pending";
+                    if (data.status === 'read') badgeClass = "status-read";
+                    if (data.status === 'replied') badgeClass = "status-replied";
+
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = 'message-card';
+                    msgDiv.innerHTML = `
+                        <div class="msg-meta">
+                            <span><strong>${data.codename}</strong> &lt;${data.email}&gt;</span>
+                            <span>${dateStr}</span>
+                        </div>
+                        <span class="status-badge ${badgeClass}">${data.status.toUpperCase()}</span>
+                        <div class="msg-body">${data.message}</div>
+                        <div class="msg-actions">
+                            <button class="action-read" data-id="${id}">Mark Read</button>
+                            <button class="action-reply" data-id="${id}">Mark Replied</button>
+                            <button class="action-del" data-id="${id}" style="color: #ff5f56; border-color: #333;">Delete</button>
+                        </div>
+                    `;
+                    inboxContainer.appendChild(msgDiv);
+
+                    msgDiv.querySelector('.action-read').addEventListener('click', () => updateMessageStatus(id, 'read'));
+                    msgDiv.querySelector('.action-reply').addEventListener('click', () => updateMessageStatus(id, 'replied'));
+                    msgDiv.querySelector('.action-del').addEventListener('click', () => deleteMessage(id));
+                });
+            } catch (error) {
+                inboxContainer.innerHTML = `<div class="empty-state" style="color:red;">ERROR: ${error.message}</div>`;
+            }
+        }
+
+        async function updateMessageStatus(id, newStatus) {
+            try {
+                await updateDoc(doc(db, "contact_messages", id), { status: newStatus });
+                loadMessages();
+            } catch (error) { alert("Status update failed: " + error.message); }
+        }
+
+        async function deleteMessage(id) {
+            if (!confirm("Purge this message from the database?")) return;
+            try {
+                await deleteDoc(doc(db, "contact_messages", id));
+                loadMessages();
+            } catch (error) { alert("Deletion failed: " + error.message); }
+        }
+
+    </script>
+</body>
+
+</html>

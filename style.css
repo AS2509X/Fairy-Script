@@ -1,0 +1,1771 @@
+/* =========================================
+   CUSTOM SCROLLBAR (Immersion Fix)
+   ========================================= */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #000; 
+}
+
+::-webkit-scrollbar-thumb {
+    background: #333; 
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #4a90e2; /* Or #00ff41 if you prefer the terminal green */
+}
+
+
+/* =========================================
+   1. RESET & BASICS
+   ========================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: #0a0a0a;
+    color: white;
+    overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+
+/* =========================================
+   2. NAVIGATION
+   ========================================= */
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 1.5rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+    background: rgba(10, 10, 10, 0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.nav-links a {
+    margin: 0 1.5rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+}
+
+.nav-links a:hover { opacity: 1; }
+
+.btn-submit {
+    padding: 0.8rem 1.5rem;
+    border: 1px solid white;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    transition: all 0.3s;
+}
+
+.btn-submit:hover {
+    background: white;
+    color: black;
+}
+
+/* Add this to your Navigation CSS */
+.nav-links a.active {
+    opacity: 1;
+    color: white;
+    border-bottom: 2px solid white;
+    padding-bottom: 5px;
+}
+
+/* =========================================
+   3. HERO SECTION (SPLIT LAYOUT)
+   ========================================= */
+.hero {
+    position: sticky; /* Critical for the curtain effect */
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    display: flex; /* Side by side layout */
+    background-color: #000;
+    z-index: 0; /* Sits behind the modules */
+}
+
+/* LEFT SIDE (Text - 40%) */
+.hero-text-container {
+    width: 40%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 8%;
+    padding-right: 20px;
+    z-index: 2; /* Sits above the gradient */
+    margin-top: 50px;
+}
+
+.hero-text-container h1 {
+    font-size: 5rem;
+    line-height: 0.9;
+    font-weight: 800;
+    margin-bottom: 30px;
+    color: white;
+    font-family: 'Cinzel', serif;
+}
+
+.tagline {
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.6;
+    max-width: 400px;
+}
+
+/* RIGHT SIDE (Image - 60%) */
+.hero-image-container {
+    width: 60%;
+    height: 100%;
+    position: relative;
+}
+
+.hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* THE BLEND EFFECT */
+.gradient-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Fades from Black (Left) to Transparent (Right) */
+    background: linear-gradient(to right, #000 5%, transparent 60%);
+    pointer-events: none;
+}
+
+/* SCROLL ARROW & ANIMATION */
+.scroll-indicator {
+    margin-top: 60px;
+    text-align: left;
+    opacity: 0.6;
+}
+
+.scroll-indicator p {
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+}
+
+.arrow {
+    display: block;
+    font-size: 2rem;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+    40% {transform: translateY(-10px);}
+    60% {transform: translateY(-5px);}
+}
+
+
+
+/* =========================================
+   4. MODULES OVERLAY (THE CURTAIN)
+   ========================================= */
+.modules-container {
+    position: relative;
+    z-index: 10; /* Must be higher than Hero */
+    background-color: #0a0a0a; /* Solid color to cover the hero */
+    min-height: 100vh;
+    padding-top: 120px;
+    box-shadow: 0 -20px 50px rgba(0,0,0,0.8);
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.cards-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    padding: 50px 5%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* GENERIC CARD STYLES */
+.card {
+    height: 500px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: transform 0.4s ease, border-color 0.4s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+}
+
+.card h3 {
+    font-size: 2rem;
+    margin-bottom: 15px;
+}
+
+.card p {
+    font-size: 1rem;
+    opacity: 0.7;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+.card-btn {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+/* 1. FANTASY (The Library) */
+.card.fantasy {
+    /* The image is loaded here */
+    background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.9)), url('image/fantasy.png');
+    background-size: cover; /* Ensures image covers the whole card */
+    background-position: center;
+    border-color: #4a90e2;
+}
+.card.fantasy:hover {
+    box-shadow: 0 0 30px rgba(74, 144, 226, 0.4);
+    /* Optional: Zoom effect on hover */
+    background-size: 110%; 
+}
+
+/* 2. SIMULATION (The Matrix) */
+.card.simulation {
+    background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.95)), url('image/simulation.png');
+    background-size: cover;
+    background-position: center;
+    border-color: #00ff41;
+    font-family:poppins, sans-serif;
+}
+.card.simulation h3 {
+
+    color: #00ff41;
+}
+.card.simulation:hover {
+    box-shadow: 0 0 30px rgba(0, 255, 65, 0.4);
+}
+
+/* 3. RELIGIOUS (The Archives) */
+.card.religious {
+    background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.9)), url('image/ancient.png');
+    background-size: cover;
+    background-position: center;
+    border-color: #d4af37;
+    font-family: 'Cinzel', serif;
+}
+.card.religious h3 {
+    color: #d4af37;
+}
+.card.religious:hover {
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+}
+
+/* =========================================
+   5. FOOTER & GLOBAL MOBILE
+   ========================================= */
+footer {
+    padding: 30px 5%;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    
+    text-align: center;
+    opacity: 0.5;
+    font-size: 0.8rem;
+}
+
+.footer-links a {
+    margin: 0 10px;
+    text-decoration: underline;
+}
+
+
+
+/* ABOUT US PAGE STYLE */
+
+
+
+/* =========================================
+   6. ABOUT PAGE STYLES
+   ========================================= */
+
+/* The Manifesto Section */
+.about-hero {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 150px 5% 50px 5%; /* Top padding clears the fixed nav */
+    background-color: #0a0a0a;
+}
+
+.content-box {
+    max-width: 800px;
+    text-align: center;
+}
+
+.content-box h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 4rem;
+    margin-bottom: 10px;
+    color: white;
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    color: #888;
+    margin-bottom: 60px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.text-block {
+    text-align: left;
+    margin-bottom: 50px;
+    border-left: 2px solid #333; /* Stylish accent line */
+    padding-left: 30px;
+}
+
+.text-block h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+.text-block p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #ccc;
+    margin-bottom: 15px;
+}
+
+/* Team Section */
+.team-section {
+    background-color: #111; /* Slightly lighter than black */
+    padding: 80px 5%;
+    border-top: 1px solid #333;
+}
+
+.team-title {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    margin-bottom: 60px;
+    color: white;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 50px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* Member Card */
+.member-card {
+    background: #0a0a0a;
+    border: 1px solid #333;
+    padding: 30px;
+    text-align: center;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.member-card:hover {
+    transform: translateY(-10px);
+    border-color: white; /* Glow effect on hover */
+}
+
+.member-img {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 20px auto;
+    border-radius: 50%; /* Circular image */
+    overflow: hidden;
+    border: 2px solid #444;
+}
+
+.member-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.member-info h3 {
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+    color: white;
+}
+
+.role {
+    display: block;
+    font-size: 0.9rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.member-info p {
+    font-size: 0.95rem;
+    color: #aaa;
+    line-height: 1.6;
+}
+
+
+
+
+
+/* Contact page */
+
+
+
+
+/* =========================================
+   7. CONTACT PAGE (The Terminal)
+   ========================================= */
+
+.contact-section {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 120px 5% 50px 5%;
+    background-color: #050505;
+    background-image: radial-gradient(#111 1px, transparent 1px); /* Subtle Grid Dots */
+    background-size: 30px 30px;
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Split screen */
+    gap: 80px;
+    max-width: 1200px;
+    width: 100%;
+    align-items: center;
+}
+
+/* LEFT SIDE: TEXT & LINKS */
+.contact-info h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 4rem;
+    line-height: 1;
+    margin-bottom: 20px;
+    color: white;
+}
+
+.contact-info .subtitle {
+    font-family: 'Courier Prime', monospace;
+    color: #00ff41; /* Hacker Green */
+    margin-bottom: 50px;
+    font-size: 1.1rem;
+}
+
+.social-links {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* THE HOLOGRAPHIC BUTTONS */
+.social-btn {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.social-btn i {
+    font-size: 1.5rem;
+    margin-right: 20px;
+    width: 30px;
+    text-align: center;
+}
+
+.social-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: white;
+    transform: translateX(10px); /* Slide effect */
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+}
+
+/* Specific Hover Colors */
+.social-btn.linkedin:hover { border-color: #0077b5; color: #0077b5; box-shadow: 0 0 20px rgba(0, 119, 181, 0.2); }
+.social-btn.github:hover { border-color: #6e5494; color: #6e5494; box-shadow: 0 0 20px rgba(110, 84, 148, 0.2); }
+
+
+/* RIGHT SIDE: TERMINAL FORM */
+.contact-form-wrapper {
+    background: #000;
+    border: 1px solid #333;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+/* Mac-style Window Header */
+.terminal-header {
+    background: #1a1a1a;
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #333;
+}
+
+.dot { height: 12px; width: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+.dot.red { background: #ff5f56; }
+.dot.yellow { background: #ffbd2e; }
+.dot.green { background: #27c93f; }
+
+.terminal-title {
+    margin-left: auto;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+/* The Inputs */
+.terminal-form {
+    padding: 40px;
+    font-family: 'Courier Prime', monospace; /* Everything looks like code */
+}
+
+.input-group {
+    margin-bottom: 30px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.terminal-form input, 
+.terminal-form textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #333;
+    color: white;
+    padding: 10px 0;
+    font-family: 'Courier Prime', monospace;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.terminal-form input:focus, 
+.terminal-form textarea:focus {
+    border-bottom-color: #00ff41; /* Green glow on focus */
+}
+
+/* Transmit Button */
+.btn-transmit {
+    width: 100%;
+    padding: 15px;
+    background: transparent;
+    border: 1px solid #00ff41;
+    color: #00ff41;
+    font-family: 'Courier Prime', monospace;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+}
+
+.btn-transmit:hover {
+    background: #00ff41;
+    color: black;
+    box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+}
+
+
+
+
+
+
+
+/* legal  */
+
+
+
+
+
+/* =========================================
+   8. LEGAL PAGE (The Protocol)
+   ========================================= */
+
+.legal-section {
+    height: 100vh; /* Locks the page to the exact height of the monitor */
+    padding: 100px 5% 20px 5%; /* Tightens the massive padding you had */
+    background-color: #0a0a0a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden; /* Stops the main browser from scrolling */
+}
+
+.dossier-container {
+    width: 100%;
+    max-width: 1000px;
+    max-height: 85vh; /* Prevents the box from bursting out of the screen */
+    background: #111;
+    border: 1px solid #333;
+    padding: 40px;
+    box-shadow: 0 0 50px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+}
+
+.dossier-title {
+    font-family: 'Courier Prime', monospace;
+    font-size: 3rem;
+    color: white;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    border-bottom: 2px solid white;
+    display: inline-block;
+}
+
+.dossier-date {
+    font-family: 'Courier Prime', monospace;
+    color: #666;
+    margin-bottom: 50px;
+    font-size: 0.9rem;
+}
+
+.legal-grid {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 50px;
+    flex-grow: 1;
+    overflow: hidden; /* Contains the grid inside the box */
+    margin-top: 20px;
+}
+
+/* Sidebar Links */
+.legal-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    /* Removed 'position: sticky' because the parent no longer scrolls */
+}
+
+.legal-link {
+    font-family: 'Courier Prime', monospace;
+    color: #888;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+.legal-link:hover, .legal-link.active {
+    color: #00ff41; /* Green highlight */
+    padding-left: 10px;
+    border-left: 2px solid #00ff41;
+}
+
+/* Content Area */
+.legal-content {
+    font-family: 'Montserrat', sans-serif;
+    color: #ccc;
+    line-height: 1.8;
+    overflow-y: auto; /* THIS creates the internal scrollbar for the text */
+    padding-right: 20px;
+}
+
+.legal-block h2 {
+    font-family: 'Cinzel', serif;
+    color: white;
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+}
+
+.legal-block p {
+    margin-bottom: 20px;
+}
+
+.legal-block ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.legal-block li {
+    margin-bottom: 15px;
+    padding-left: 20px;
+    border-left: 1px solid #444;
+}
+
+.legal-block strong {
+    color: white;
+}
+
+.divider {
+    border: 0;
+    height: 1px;
+    background: #333;
+    margin: 50px 0;
+}
+
+
+
+
+
+/* history tab */
+
+
+
+/* =========================================
+   9. HISTORY MODULE (THE ARCHIVES)
+   ========================================= */
+
+/* Hero Section */
+.history-hero {
+    height: 60vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: url('image/history-bg.png') no-repeat center center/cover;
+    position: relative;
+    border-bottom: 4px solid #cd7f32; /* Bronze Border */
+}
+
+.archive-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); /* Darken the image */
+}
+
+.history-content {
+    position: relative;
+    z-index: 2;
+    padding: 20px;
+}
+
+.classification-stamp {
+    display: inline-block;
+    border: 1px solid #cd7f32;
+    color: #cd7f32;
+    padding: 5px 10px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    background: rgba(205, 127, 50, 0.1);
+}
+
+.history-content h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 4rem;
+    color: white;
+    text-shadow: 0 0 20px rgba(0,0,0,0.8);
+    margin-bottom: 10px;
+}
+
+/* Filter Bar */
+.archive-filters {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    padding: 30px 0;
+    background: #0a0a0a;
+    border-bottom: 1px solid #222;
+}
+
+.filter {
+    color: #666;
+    font-family: 'Courier Prime', monospace;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    transition: 0.3s;
+}
+
+.filter:hover, .filter.active {
+    color: #cd7f32;
+    text-decoration: underline;
+}
+
+/* The Grid */
+.archive-section {
+    background: #0f0f0f;
+    min-height: 100vh;
+    padding-bottom: 100px;
+}
+
+.archive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+    padding: 50px 5%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* The Card Design (File Dossier Look) */
+.archive-card {
+    background: #161616;
+    border: 1px solid #333;
+    padding: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.archive-card:hover {
+    transform: translateY(-5px);
+    border-color: #cd7f32;
+}
+
+.card-img {
+    height: 200px;
+    width: 100%;
+    background-color: #222; /* Placeholder color */
+    background-size: cover;
+    background-position: center;
+    border-bottom: 1px solid #333;
+    /* This makes the image look 'old' */
+    filter: sepia(30%) contrast(110%);
+}
+
+.archive-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    color: #eee;
+    margin: 20px 20px 10px 20px;
+}
+
+.card-meta {
+    padding: 20px 20px 0 20px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.75rem;
+    color: #cd7f32;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.archive-card p {
+    padding: 0 20px 20px 20px;
+    color: #888;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    flex-grow: 1; /* Pushes button to bottom */
+}
+
+.read-file-btn {
+    display: block;
+    text-align: center;
+    padding: 15px;
+    background: #111;
+    border-top: 1px solid #333;
+    color: #cd7f32;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    transition: 0.3s;
+}
+
+.read-file-btn:hover {
+    background: #cd7f32;
+    color: black;
+}
+
+
+
+
+
+/* =========================================
+   10. READER PAGE (The Dynamic File)
+   ========================================= */
+
+.reader-section {
+    background-color: #0a0a0a;
+    min-height: 100vh;
+    padding: 120px 5% 50px 5%;
+    display: flex;
+    justify-content: center;
+}
+
+.file-container {
+    max-width: 800px;
+    width: 100%;
+    background: #111;
+    border: 1px solid #333;
+    padding: 50px;
+    box-shadow: 0 0 50px rgba(0,0,0,0.7);
+}
+
+.meta-tag {
+    font-family: 'Courier Prime', monospace;
+    color: #cd7f32;
+    border-bottom: 1px solid #cd7f32;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.file-header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.file-visual {
+    width: 100%;
+    height: 400px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    border: 1px solid #333;
+}
+
+.file-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(20%) contrast(110%);
+}
+
+.file-body {
+    font-family: 'Montserrat', sans-serif;
+    color: #ccc;
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.file-body p {
+    margin-bottom: 20px;
+}
+
+.file-body strong {
+    color: white;
+    font-family: 'Cinzel', serif;
+}
+
+
+
+/* =========================================
+   11. THE LIBRARY (Sleek Fantasy Redesign)
+   ========================================= */
+
+.library-hero {
+    height: 60vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    /* Needs a dark, monumental library background */
+    background: url('image/library.png') no-repeat center center/cover;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+
+.library-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    /* A deep, dark blue/black gradient */
+    background: linear-gradient(to bottom, rgba(5, 5, 10, 0.4), rgba(0, 0, 0, 0.7));
+}
+
+.library-content {
+    position: relative;
+    z-index: 2;
+    padding: 20px;
+}
+
+.archive-label {
+    display: inline-block;
+    color: #4a90e2; /* Sleek electric blue */
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 4px;
+    margin-top: 35px;
+    margin-bottom: 20px;
+    border: 1px solid #4a90e2;
+    padding: 5px 15px;
+    background: rgba(74, 144, 226, 0.05);
+}
+
+.library-content h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 4.5rem;
+    color: white;
+    margin-bottom: 15px;
+    line-height: 1;
+}
+
+.library-content p {
+    font-family: 'Montserrat', sans-serif;
+    color: #888;
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* The Grid Section */
+.library-section {
+    background: #000;
+    min-height: 100vh;
+    padding: 100px 5%;
+}
+
+.library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* The Sleek Card Design */
+.library-card {
+    background: #070707;
+    border: 1px solid #1a1a1a;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.4s ease;
+    position: relative;
+}
+
+/* A subtle blue glow effect that appears on hover */
+.library-card::after {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border: 1px solid #4a90e2;
+    opacity: 0;
+    transition: 0.4s ease;
+    pointer-events: none;
+}
+
+.library-card:hover {
+    transform: translateY(-10px);
+    background: #0a0a0a;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+}
+
+.library-card:hover::after {
+    opacity: 1;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #222;
+    padding-bottom: 15px;
+}
+
+.vol-number {
+    font-family: 'Courier Prime', monospace;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.vol-type {
+    font-family: 'Montserrat', sans-serif;
+    color: #4a90e2;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.library-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    color: #fff;
+    margin-bottom: 20px;
+}
+
+.library-card p {
+    font-family: 'Montserrat', sans-serif;
+    color: #777;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    flex-grow: 1;
+    margin-bottom: 40px;
+}
+
+.card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Courier Prime', monospace;
+    color: #555;
+    transition: 0.3s;
+}
+
+.library-card:hover .card-bottom {
+    color: #4a90e2;
+}
+
+.read-text {
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+}
+
+.arrow {
+    font-size: 1.2rem;
+    transition: transform 0.3s ease;
+}
+
+.library-card:hover .arrow {
+    transform: translateX(5px);
+}
+
+
+/* =========================================
+   13. SUBMIT PAGE (The Upload Protocol)
+   ========================================= */
+
+.submit-section {
+    min-height: 100vh;
+    background-color: #0a0a0a;
+    padding: 120px 5% 50px 5%;
+    display: flex;
+    justify-content: center;
+}
+
+.submit-container {
+    max-width: 800px;
+    width: 100%;
+}
+
+.submit-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.submit-header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    color: white;
+}
+
+.submit-header p {
+    color: #ff5f56; /* Warning Red */
+    font-family: 'Courier Prime', monospace;
+}
+
+/* The Rules Box */
+.rules-box {
+    background: rgba(255, 95, 86, 0.1); /* Faint Red Background */
+    border: 1px solid #ff5f56;
+    padding: 20px;
+    margin-bottom: 40px;
+    border-radius: 5px;
+}
+
+.rules-box h3 {
+    color: #ff5f56;
+    font-family: 'Courier Prime', monospace;
+    font-size: 1rem;
+    margin-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 95, 86, 0.3);
+    padding-bottom: 5px;
+}
+
+.rules-box ul {
+    list-style: none;
+    font-size: 0.9rem;
+    color: #ccc;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.rules-box li {
+    margin-bottom: 10px;
+}
+
+.rules-box strong { color: white; }
+
+/* The Form */
+.submission-form {
+    background: #111;
+    padding: 40px;
+    border: 1px solid #333;
+}
+
+.form-group {
+    margin-bottom: 30px;
+}
+
+.form-group label {
+    display: block;
+    font-family: 'Courier Prime', monospace;
+    color: #888;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+}
+
+/* Radio Buttons (Categories) */
+.radio-group {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.radio-box {
+    flex: 1;
+    position: relative;
+    cursor: pointer;
+}
+
+.radio-box input {
+    position: absolute;
+    opacity: 0;
+}
+
+.radio-box span {
+    display: block;
+    padding: 15px;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    text-align: center;
+    color: #888;
+    font-family: 'Montserrat', sans-serif;
+    transition: 0.3s;
+}
+
+/* Styling the selected radio button */
+.radio-box input:checked + span {
+    
+    border-color: #00ff41;
+    color: #00ff41;
+    box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+input[type="text"], textarea {
+    width: 100%;
+    background: #0a0a0a;
+    border: 1px solid #333;
+    padding: 15px;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+input[type="text"]:focus, textarea:focus {
+    border-color: white;
+    outline: none;
+}
+
+.word-count {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 5px;
+    font-family: 'Courier Prime', monospace;
+}
+
+/* Checkbox */
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.checkbox-group label {
+    font-size: 0.8rem;
+    color: #aaa;
+}
+
+/* Upload Button */
+.btn-upload {
+    width: 100%;
+    padding: 20px;
+    background: white;
+    color: black;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-upload:hover {
+    background: #ccc;
+    letter-spacing: 2px;
+}
+
+
+
+/* =========================================
+   14. SIMULATION HUB (The Lobby)
+   ========================================= */
+
+.sim-hero {
+    height: 50vh;
+    background-color: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 2px solid #00ff41;
+}
+
+/* The Matrix Scanline Effect */
+.scan-line {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 5px;
+    background: rgba(0, 255, 65, 0.5);
+    box-shadow: 0 0 10px #00ff41;
+    animation: scan 3s linear infinite;
+    z-index: 1;
+}
+
+@keyframes scan {
+    0% { top: -10%; }
+    100% { top: 110%; }
+}
+
+.sim-content h1 {
+    font-family: 'Courier Prime', monospace;
+    font-size: 4rem;
+    color: #00ff41;
+    text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+    margin-bottom: 10px;
+}
+
+.sim-content p {
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 2px;
+}
+
+/* The Grid */
+.sim-section {
+    min-height: 100vh;
+    background: #050505;
+    background-image: linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+    background-size: 30px 30px; /* Grid background */
+    padding: 100px 5%;
+}
+
+.sim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* The Mission Card */
+.sim-card {
+    background: #000;
+    border: 1px solid #333;
+    padding: 30px;
+    position: relative;
+    transition: 0.3s;
+}
+
+.sim-card.active { border-color: #00ff41; }
+.sim-card.active:hover { box-shadow: 0 0 30px rgba(0, 255, 65, 0.2); transform: translateY(-5px); }
+.sim-card.locked { opacity: 0.5; border-color: #333; }
+
+.sim-status {
+    position: absolute;
+    top: 20px; right: 20px;
+    font-size: 0.7rem;
+    font-family: 'Courier Prime', monospace;
+    padding: 5px 10px;
+    border: 1px solid #00ff41;
+    color: #00ff41;
+}
+
+.sim-status.offline { border-color: #ff5f56; color: #ff5f56; }
+
+.sim-card h2 {
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    margin-bottom: 20px;
+    margin-top: 20px;
+}
+
+.sim-desc {
+    color: #aaa;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+.sim-stats {
+    margin-bottom: 30px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    color: #00ff41;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 5px;
+    background: #333;
+    margin-top: 10px;
+}
+
+.fill { height: 100%; background: #00ff41; }
+
+.btn-start {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: #00ff41;
+    color: black;
+    text-align: center;
+    font-weight: bold;
+    font-family: 'Courier Prime', monospace;
+    transition: 0.3s;
+}
+
+.btn-start:hover { background: white; }
+.btn-start.disabled { background: #333; color: #666; cursor: not-allowed; border: none; }
+
+
+
+/* =========================================
+   15. SKELETON LOADER (Data Fetching State)
+   ========================================= */
+
+.loader-state {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 0;
+}
+
+.decrypt-text {
+    font-family: 'Courier Prime', monospace;
+    color: #4a90e2; /* Or #00ff41 if you want it green */
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* The Fake Data Blocks */
+.pulse {
+    background: #1a1a1a;
+    background: linear-gradient(90deg, #111 25%, #222 50%, #111 75%);
+    background-size: 200% 100%;
+    animation: loadingPulse 1.5s infinite;
+    border-radius: 3px;
+}
+
+@keyframes loadingPulse {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-title {
+    height: 50px;
+    width: 60%;
+    margin-bottom: 20px;
+}
+
+.skeleton-image {
+    height: 400px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.skeleton-line {
+    height: 15px;
+    width: 100%;
+}
+
+.skeleton-line.short {
+    width: 70%;
+}
+
+
+
+/* =========================================
+   16. 404 ERROR PROTOCOL (File Not Found)
+   ========================================= */
+
+.error-state {
+    text-align: center;
+    padding: 40px 20px;
+    font-family: 'Courier Prime', monospace;
+}
+
+.error-icon {
+    font-size: 3rem;
+    color: #ff5f56;
+    margin-bottom: 20px;
+    animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-red {
+    0%, 100% { opacity: 1; text-shadow: 0 0 20px rgba(255, 95, 86, 0.8); }
+    50% { opacity: 0.5; text-shadow: none; }
+}
+
+.glitch-text {
+    font-size: 2.5rem;
+    color: #ff5f56;
+    margin-bottom: 15px;
+    letter-spacing: 2px;
+}
+
+.error-state p {
+    color: #888;
+    margin-bottom: 40px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* The Fake Terminal Readout */
+.terminal-box {
+    background: #050505;
+    border: 1px solid #222;
+    border-left: 3px solid #ff5f56;
+    padding: 20px;
+    text-align: left;
+    color: #666;
+    margin-bottom: 40px;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    max-width: 450px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.terminal-box .fail {
+    color: #ff5f56;
+    font-weight: bold;
+}
+
+#missing-id {
+    color: white;
+}
+
+/* Return Button */
+.btn-return {
+    display: inline-block;
+    padding: 15px 30px;
+    border: 1px solid #ff5f56;
+    color: #ff5f56;
+    text-decoration: none;
+    transition: 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.btn-return:hover {
+    background: #ff5f56;
+    color: black;
+    box-shadow: 0 0 20px rgba(255, 95, 86, 0.4);
+}
+
+
+
+/* =========================================
+   17. SUBMIT FORM: AUDIO INTERFACE
+   ========================================= */
+
+.input-tabs {
+    display: flex;
+    border: 1px solid #333;
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    flex: 1;
+    background: #0a0a0a;
+    color: #666;
+    border: none;
+    padding: 15px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.tab-btn.active {
+    background: #1a1a1a;
+    color: white;
+    border-bottom: 2px solid #fff;
+}
+
+.input-panel {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.audio-interface {
+    margin-bottom: 20px;
+}
+
+.btn-audio {
+    background: #111;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.3s;
+    display: block;
+}
+
+.upload-only {
+    width: 100%;
+    border: 1px dashed #4a90e2; 
+    background: rgba(74, 144, 226, 0.05);
+    padding: 30px;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+}
+
+.upload-only:hover {
+    background: rgba(74, 144, 226, 0.2);
+    border-color: #fff;
+    color: white;
+}
+
+.audio-terminal {
+    background: #050505;
+    border: 1px dashed #333;
+    padding: 20px;
+    margin-bottom: 10px;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#audio-status {
+    font-family: 'Courier Prime', monospace;
+    color: #4a90e2;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.file-details {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    margin-top: 10px;
+    border-top: 1px dashed #333;
+    padding-top: 10px;
+}
+
+.data-label { color: #888; }
+.data-value { color: white; font-weight: bold; }
+
+.warning-text {
+    font-family: 'Courier Prime', monospace;
+    color: #ff5f56;
+    font-size: 0.75rem;
+    margin-top: 10px;
+}
+
+
+/* =========================================
+   TOAST NOTIFICATION SYSTEM
+   ========================================= */
+#toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    background: #0a0a0a;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 15px 20px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.85rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+    animation: slideInRight 0.3s ease-out forwards;
+    min-width: 280px;
+}
+
+.toast.success { border-left: 4px solid #00ff41; }
+.toast.error { border-left: 4px solid #ff5f56; }
+.toast.system { border-left: 4px solid #4a90e2; }
+
+@keyframes slideInRight {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(20px); }
+}
+
+/* Reader Share Button */
+.btn-share {
+    background: transparent;
+    border: 1px solid #00ff41;
+    color: #00ff41;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    padding: 5px 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+
+.btn-share:hover {
+    background: #00ff41;
+    color: black;
+    box-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
+}

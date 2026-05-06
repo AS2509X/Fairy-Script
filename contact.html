@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transmit Signal | FairyScript</title>
+    <link rel="icon" type="image/png" href="image/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="media.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Courier+Prime&family=Montserrat:wght@300;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="hamburger" id="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+        
+        <div class="logo">FairyScript.</div>
+        
+        <div class="nav-links" id="nav-links">
+            <a href="index.html">Home</a>
+            <a href="about.html" class="active">About Us</a>
+            <a href="contact.html">Contact Us</a>
+            <a href="submit.html" class="btn-submit mobile-submit" style="display: none;">Submit Story</a>
+        </div>
+        
+        <a href="submit.html" class="btn-submit desktop-submit">Submit Story</a>
+    </nav>
+
+    <section class="contact-section">
+
+        <div class="contact-grid">
+
+            <div class="contact-info">
+                <h1>ESTABLISH<br>CONNECTION</h1>
+                <p class="subtitle">The simulation listens. Transmit your query.</p>
+
+                <div class="social-links">
+                    <a href="mailto:ankurnarwal11@gmail.com" class="social-btn email">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span>Encrypted Channel (Email)</span>
+                    </a>
+
+                    <a href="https://www.linkedin.com/in/ankur-narwal" target="_blank" class="social-btn linkedin">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                        <span>Professional Uplink</span>
+                    </a>
+
+                    <a href="https://ankur-narwal.github.io/my_portfolio/" target="_blank" class="social-btn portfolio">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>Other Realities (Portfolio)</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="contact-form-wrapper">
+                <div class="terminal-header">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                    <span class="terminal-title">Message_Input.exe</span>
+                </div>
+
+                <form class="terminal-form" id="contact-form">
+                    <div class="input-group">
+                        <label>CODENAME (Name)</label>
+                        <input type="text" placeholder="Enter identification..." required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>FREQUENCY (Email)</label>
+                        <input type="email" placeholder="Where do we reply?" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>PAYLOAD (Message)</label>
+                        <textarea rows="5" placeholder="Type your signal here..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-transmit">
+                        TRANSMIT SIGNAL &nbsp; <i class="fa-solid fa-satellite-dish"></i>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAqCl5C3SFJ5ZcM3IdpzgUpsLXjHDvURtI",
+            authDomain: "fairyscript-ea67b.firebaseapp.com",
+            projectId: "fairyscript-ea67b",
+            storageBucket: "fairyscript-ea67b.firebasestorage.app",
+            messagingSenderId: "1064074742894",
+            appId: "1:1064074742894:web:bcd21b5fe6f42f704c6a7f"
+        };
+        // --- TOAST NOTIFICATION ENGINE ---
+        window.showToast = function (message, type = 'system') {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `> ${message}`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease-out forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const contactForm = document.getElementById('contact-form');
+        const submitBtn = contactForm.querySelector('.btn-transmit');
+
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Grab values from inputs
+            const inputs = contactForm.querySelectorAll('input, textarea');
+            const codename = inputs[0].value;
+            const email = inputs[1].value;
+            const message = inputs[2].value;
+
+            submitBtn.innerHTML = "TRANSMITTING... <i class='fa-solid fa-spinner fa-spin'></i>";
+            submitBtn.disabled = true;
+
+            try {
+                // THE ACTUAL DATABASE LOGIC YOU DELETED
+                await addDoc(collection(db, "contact_messages"), {
+                    codename: codename,
+                    email: email,
+                    message: message,
+                    status: "pending",
+                    timestamp: serverTimestamp()
+                });
+                
+                showToast("TRANSMISSION SUCCESSFUL. THE ARCHITECTS HAVE BEEN NOTIFIED.", "success");
+                contactForm.reset(); // Correctly resets the form using the existing variable
+                
+            } catch (error) {
+                console.error("System Error: ", error);
+                showToast(`TRANSMISSION FAILED: ${error.message}`, "error");
+            } finally {
+                // This runs whether it succeeds or fails to reset the button
+                submitBtn.innerHTML = "TRANSMIT SIGNAL &nbsp; <i class='fa-solid fa-satellite-dish'></i>";
+                submitBtn.disabled = false;
+            }
+        });
+        
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>

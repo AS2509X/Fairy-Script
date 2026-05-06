@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Library | FairyScript</title>
+    <link rel="icon" type="image/png" href="image/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="media.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Courier+Prime&family=Montserrat:wght@300;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="hamburger" id="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+        
+        <div class="logo">FairyScript.</div>
+        
+        <div class="nav-links" id="nav-links">
+            <a href="index.html">Home</a>
+            <a href="about.html" class="active">About Us</a>
+            <a href="contact.html">Contact Us</a>
+            <a href="submit.html" class="btn-submit mobile-submit" style="display: none;">Submit Story</a>
+        </div>
+        
+        <a href="submit.html" class="btn-submit desktop-submit">Submit Story</a>
+    </nav>
+
+    <header class="library-hero">
+        <div class="library-overlay"></div>
+        <div class="library-content">
+            <span class="archive-label">THE ESCAPE MECHANISM</span>
+            <h1>The Gallery of<br>Daydreams</h1>
+            <p>The stories where you always win. The arguments you crushed. The hero you became.</p>
+        </div>
+    </header>
+
+    <section class="library-section">
+        <div class="library-grid" id="fantasy-grid">
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 FairyScript. Sweet Dreams.</p>
+        </div>
+    </footer>
+
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAqCl5C3SFJ5ZcM3IdpzgUpsLXjHDvURtI",
+        authDomain: "fairyscript-ea67b.firebaseapp.com",
+        projectId: "fairyscript-ea67b",
+        storageBucket: "fairyscript-ea67b.firebasestorage.app",
+        messagingSenderId: "1064074742894",
+        appId: "1:1064074742894:web:bcd21b5fe6f42f704c6a7f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const grid = document.getElementById('fantasy-grid');
+
+    async function loadVolumes() {
+        grid.innerHTML = '<p style="color:#4a90e2; text-align:center; width:100%; font-family:monospace;">INDEXING LIBRARY DIRECTORY...</p>';
+        
+        try {
+            const q = query(collection(db, "fantasy_volumes"), orderBy("timestamp", "asc"));
+            const querySnapshot = await getDocs(q);
+
+            if (querySnapshot.empty) {
+                grid.innerHTML = '<p style="color:#888; text-align:center; width:100%;">THE LIBRARY IS EMPTY. WAITING FOR ARCHITECTS.</p>';
+                return;
+            }
+
+            grid.innerHTML = ''; 
+            let volCounter = 1;
+
+            querySnapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                const volNum = String(volCounter).padStart(2, '0');
+
+                const a = document.createElement('a');
+                a.href = `volume.html?type=${data.tag}`;
+                a.className = 'library-card fantasy'; // Keep your CSS styling
+                
+                a.innerHTML = `
+                    <div class="card-top">
+                        <span class="vol-number">VOL. ${volNum}</span>
+                        <span class="vol-type">${data.tag.toUpperCase()}</span>
+                    </div>
+                    <h3>${data.title}</h3>
+                    <p>${data.description}</p>
+                    <div class="card-bottom">
+                        <span class="read-text">OPEN DIRECTORY</span>
+                        <span class="arrow">&rarr;</span>
+                    </div>
+                `;
+                grid.appendChild(a);
+                volCounter++;
+            });
+        } catch (error) {
+            grid.innerHTML = `<p style="color:red; text-align:center; width:100%;">SYSTEM ERROR: ${error.message}</p>`;
+        }
+    }
+
+    loadVolumes();
+</script>
+<script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulation Hub | FairyScript</title>
+    <link rel="icon" type="image/png" href="image/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Montserrat:wght@300;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Lockdown Overlay Styles */
+        .lockdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 5, 5, 0.85);
+            backdrop-filter: blur(3px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .warning-box {
+            border: 1px solid #ff5f56;
+            background: rgba(255, 95, 86, 0.05);
+            padding: 40px;
+            text-align: center;
+            max-width: 600px;
+            box-shadow: 0 0 30px rgba(255, 95, 86, 0.2);
+        }
+
+        .lock-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ff5f56;
+            animation: pulse 2s infinite;
+        }
+
+        .warning-box h1 {
+            font-family: 'Cinzel', serif;
+            color: #fff;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .warning-box p {
+            font-family: 'Courier Prime', monospace;
+            color: #888;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+                text-shadow: 0 0 20px #ff5f56;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="lockdown-overlay">
+        <div class="warning-box">
+            <div class="lock-icon">🔒</div>
+            <h1>RESTRICTED ZONE</h1>
+            <p>
+                > INITIATING SIMULATION SEQUENCE... [FAILED]<br>
+                > ARCHITECT STATUS: CONSTRUCTING REALITY.<br><br>
+                This module is currently offline. The Architects are actively building the mechanics. Return to the main
+                grid.
+            </p>
+            <a href="index.html" class="btn-submit"
+                style="color:#ff5f56; border-color:#ff5f56; background:transparent;">ABORT & RETURN</a>
+        </div>
+    </div>
+    <nav class="navbar">
+        <div class="logo">FairyScript.</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact</a>
+        </div>
+        <a href="index.html" class="btn-submit">Abort Simulation</a>
+    </nav>
+
+    <header class="sim-hero">
+        <div class="scan-line"></div>
+        <div class="sim-content">
+            <h1 class="glitch" data-text="SYSTEM_READY">SYSTEM_READY</h1>
+            <p>Select your scenario. Survive the outcome.</p>
+        </div>
+    </header>
+
+    <section class="sim-section">
+        <div class="sim-grid">
+
+            <div class="sim-card active">
+                <div class="sim-status">ONLINE</div>
+                <h2>The School Lockdown</h2>
+                <p class="sim-desc"><strong>Objective:</strong> Escape the building.<br><strong>Threat:</strong> Active
+                    Shooter.<br><strong>Difficulty:</strong> Hard.</p>
+                <div class="sim-stats">
+                    <span>SURVIVAL RATE: 14%</span>
+                    <div class="progress-bar">
+                        <div class="fill" style="width: 14%"></div>
+                    </div>
+                </div>
+                <a href="game.html?scenario=school" class="btn-start">INITIALIZE &rarr;</a>
+            </div>
+
+            <div class="sim-card locked">
+                <div class="sim-status offline">LOCKED</div>
+                <h2>The PR Crisis</h2>
+                <p class="sim-desc"><strong>Objective:</strong> Save the stock price.<br><strong>Threat:</strong>
+                    Scandal.<br><strong>Difficulty:</strong> Medium.</p>
+                <button class="btn-start disabled">COMING SOON</button>
+            </div>
+
+            <div class="sim-card locked">
+                <div class="sim-status offline">LOCKED</div>
+                <h2>The Road Rage</h2>
+                <p class="sim-desc"><strong>Objective:</strong> De-escalate or Win.<br><strong>Threat:</strong>
+                    Aggressive Driver.<br><strong>Difficulty:</strong> Easy.</p>
+                <button class="btn-start disabled">COMING SOON</button>
+            </div>
+
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 FairyScript. Simulation Core v1.0.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

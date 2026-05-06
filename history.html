@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Archives | FairyScript</title>
+    <link rel="icon" type="image/png" href="image/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="media.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Courier+Prime&family=Montserrat:wght@300;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+     <nav class="navbar">
+        <div class="hamburger" id="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+        
+        <div class="logo">FairyScript.</div>
+        
+        <div class="nav-links" id="nav-links">
+            <a href="index.html">Home</a>
+            <a href="about.html" class="active">About Us</a>
+            <a href="contact.html">Contact Us</a>
+            <a href="submit.html" class="btn-submit mobile-submit" style="display: none;">Submit Story</a>
+        </div>
+        
+        <a href="submit.html" class="btn-submit desktop-submit">Submit Story</a>
+    </nav>
+
+    <header class="history-hero">
+        <div class="archive-overlay"></div>
+        <div class="history-content">
+            <span class="classification-stamp">TOP SECRET // DECLASSIFIED</span>
+            <h1>THE DUST OF EMPIRES</h1>
+            <p>War. Betrayal. Innovation. The blueprint of how we broke the world.</p>
+        </div>
+    </header>
+
+    <section class="archive-section">
+
+        <div class="archive-filters">
+            <span class="filter active" data-filter="all">ALL FILES</span>
+            <span class="filter" data-filter="war">WAR</span>
+            <span class="filter" data-filter="betrayal">BETRAYAL</span>
+            <span class="filter" data-filter="mystery">MYSTERY</span>
+        </div>
+
+        <div class="archive-grid" id="history-grid">
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 FairyScript. History is Written by the Victors.</p>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAqCl5C3SFJ5ZcM3IdpzgUpsLXjHDvURtI",
+            authDomain: "fairyscript-ea67b.firebaseapp.com",
+            projectId: "fairyscript-ea67b",
+            storageBucket: "fairyscript-ea67b.firebasestorage.app",
+            messagingSenderId: "1064074742894",
+            appId: "1:1064074742894:web:bcd21b5fe6f42f704c6a7f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const grid = document.getElementById('history-grid');
+
+        async function loadHistoryArchives() {
+            grid.innerHTML = '<p style="color:#cd7f32; text-align:center; width:100%; font-family:monospace;">DECRYPTING ARCHIVES...</p>';
+
+            try {
+                // Query ONLY public stories where category is "history"
+                const q = query(collection(db, "public_stories"), where("category", "==", "history"));
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    grid.innerHTML = '<p style="color:#888; text-align:center; width:100%;">NO DECLASSIFIED FILES FOUND.</p>';
+                    return;
+                }
+
+                grid.innerHTML = ''; // Clear loading text
+
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const id = docSnap.id;
+
+                    const imgUrl = data.cover_image || 'image/history-bg.png';
+                    const dateText = data.date || 'UNKNOWN DATE';
+                    const authorText = data.author_codename ? `BY: ${data.author_codename.toUpperCase()}` : 'AUTHOR: UNKNOWN';
+                    const preview = data.short_description || (data.content.substring(0, 100).replace(/(<([^>]+)>)/gi, "") + '...');
+
+                    const article = document.createElement('article');
+                    article.className = 'archive-card';
+                    const tagValue = data.tag || 'all';
+                    article.setAttribute('data-category', tagValue);
+
+                    article.innerHTML = `
+                    <div class="card-img" style="background-image: url('${imgUrl}');"></div>
+                    <div class="card-meta">
+                        <span class="date">${dateText}</span>
+                        <span class="location">${authorText}</span>
+                    </div>
+                    <h3>${data.title}</h3>
+                    <p>${preview}</p>
+                    <a href="reader.html?id=${id}" class="read-file-btn">OPEN FILE</a>
+                `;
+
+                    grid.appendChild(article);
+                });
+            } catch (error) {
+                grid.innerHTML = `<p style="color:red; text-align:center; width:100%;">SYSTEM ERROR: ${error.message}</p>`;
+            }
+        }
+
+        loadHistoryArchives();
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
